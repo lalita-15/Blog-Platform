@@ -1,440 +1,382 @@
+# Blog Platform - Dockerized DevSecOps Application
 
-# 📝 Blog Platform
+A containerized full-stack blog application with a focus on **Docker-based deployment, service orchestration, reverse proxy configuration, container security, and vulnerability scanning**.
 
-A Containerized Multi-Tier Blogging Application using Node.js, Express.js, MongoDB, Nginx, Docker and Docker Compose.
+This project demonstrates practical implementation of DevOps and DevSecOps practices by deploying a multi-container application using Docker Compose and strengthening container security through Trivy scanning and remediation.
 
-## 📌 Project Overview
+---
 
-Blog Platform is a multi-container web application that allows users to create and view blog posts.
+## 1. Project Overview
 
-The application follows a multi-tier architecture where the frontend, backend, reverse proxy, and database run as separate Docker containers.
+Blog Platform is a web-based application that allows users to create blog posts by submitting a title and content through a frontend interface.
 
-Docker Compose is used to manage the complete application stack and simplify deployment.
+The application stores blog data in MongoDB and displays the saved posts on the same page. Nginx acts as a reverse proxy between the frontend and backend services, providing a single entry point for application traffic.
 
-## 🎯 Problem Statement
+The application is deployed using Docker containers and Docker Compose, making the services easier to configure, manage, and run in a consistent environment.
 
-Deploying a web application using a single server or manually managing multiple application components can create several challenges:
+From a DevOps perspective, the project focuses on:
 
-- Difficult to manage frontend, backend, and database independently.
-- Application dependencies may differ between environments.
-- Directly exposing backend services can create security concerns.
-- Manual deployment and configuration can become complex.
-- Database data may be lost when containers are removed without persistent storage.
+- Containerizing application components.
+- Managing multiple services through Docker Compose.
+- Configuring Nginx as a reverse proxy.
+- Enabling communication between containers.
+- Managing persistent application data.
+- Implementing container security best practices.
+- Scanning dependencies and Docker configurations using Trivy.
+- Identifying and remediating security vulnerabilities.
 
-## 💡 Solution
+## 2. Key Features
 
-To address these challenges, I implemented a containerized architecture using Docker and Docker Compose.
+### Application Features
 
-Each application component runs in an isolated container and communicates through a dedicated Docker network.
+- Create blog posts using a title and content.
+- Store blog data in MongoDB.
+- Retrieve and display saved blog posts on the same page.
+- REST API-based communication between frontend and backend.
 
-Nginx acts as a reverse proxy and routes incoming requests to the appropriate application service.
+### DevOps Features
 
-MongoDB uses a persistent Docker volume to maintain database records.
+- Docker-based application containerization.
+- Multi-container orchestration using Docker Compose.
+- Nginx reverse proxy configuration.
+- Internal Docker networking for service communication.
+- Persistent MongoDB storage using Docker volumes.
+- Container health checks.
+- Centralized service management.
 
-## 🛠️ Technology Stack
+### DevSecOps Features
 
-| Technology | Purpose |
-|---|---|
-| HTML5 | Frontend structure |
-| CSS3 | Frontend styling |
-| JavaScript | Client-side functionality |
-| Node.js | Backend runtime |
-| Express.js | REST API development |
-| MongoDB | NoSQL database |
-| Mongoose | MongoDB object modeling |
-| Nginx | Reverse proxy |
-| Docker | Application containerization |
-| Docker Compose | Multi-container orchestration |
-| Git & GitHub | Version control |
+- Vulnerability scanning using Trivy.
+- Dependency vulnerability remediation.
+- Dockerfile misconfiguration scanning.
+- Non-root container execution.
+- Production dependency installation.
+- Security validation after remediation.
 
-## 🏗️ System Architecture
+## 3. System Architecture
 
-The application follows a multi-tier architecture consisting of four main services:
-
-1. Nginx – Reverse Proxy
-2. Frontend – HTML, CSS and JavaScript
-3. Backend – Node.js and Express.js
-4. Database – MongoDB
+The application follows a multi-container architecture in which each component runs as an independent Docker service.
 
 ### Architecture Diagram
 
-```text
-                  +------------------+
-                  |   User / Browser |
-                  +------------------+
-                           |
-                           |
-                       Port 8080
-                           |
-                           v
-                 +--------------------+
-                 |        NGINX       |
-                 |    Reverse Proxy   |
-                 +--------------------+
-                       /        \
-                      /          \
-                     v            v
-          +----------------+  +------------------+
-          |    Frontend    |  |     Backend      |
-          |   HTML/CSS/JS  |  |  Node.js/Express |
-          |    Port 80     |  |    Port 5000     |
-          +----------------+  +------------------+
-                                      |
-                                      |
-                                      v
-                              +----------------+
-                              |    MongoDB     |
-                              |   Port 27017   |
-                              +----------------+
-                                      |
-                                      v
-                              +----------------+
-                              | Docker Volume  |
-                              |   mongo-data   |
-                              +----------------+
+```mermaid
+flowchart TD
+    A[User / Browser] -->|HTTP Port 80| B[Nginx Reverse Proxy]
+    B -->|Frontend Requests /| C[Frontend Container]
+    B -->|API Requests /api| D[Backend Container]
+    D -->|Database Connection| E[(MongoDB Container)]
+    E --> F[Persistent Docker Volume]
+    G[Docker Compose] -.-> B
+    G -.-> C
+    G -.-> D
+    G -.-> E
 ```
 
-### 1. Nginx – Reverse Proxy
+### Request Flow
 
-Nginx acts as the entry point for incoming application traffic.
+1. A user accesses the application through a web browser using `http://localhost`.
+2. Nginx receives incoming HTTP requests on port 80.
+3. Requests to `/` are forwarded to the frontend service.
+4. Requests to `/api` are forwarded to the backend service.
+5. The backend processes API requests and communicates with MongoDB.
+6. MongoDB stores and retrieves blog data.
+7. The backend returns the API response, which the frontend uses to update the page.
 
-Responsibilities:
+This architecture separates application responsibilities into independent services and simplifies service management.
 
-- Listens on port 8080 of the host machine.
-- Routes frontend requests to the frontend container.
-- Routes `/api/` requests to the backend container.
-- Provides a single entry point for application services.
+## 4. Technology Stack
 
-### 2. Frontend – HTML, CSS and JavaScript
+| Technology | Purpose |
+|---|---|
+| HTML, CSS, JavaScript | Frontend user interface |
+| Node.js | Backend runtime |
+| Express.js | REST API development |
+| MongoDB | Application database |
+| Mongoose | MongoDB object modeling |
+| Docker | Application containerization |
+| Docker Compose | Multi-container orchestration |
+| Nginx | Reverse proxy and request routing |
+| Trivy | Vulnerability and misconfiguration scanning |
+| Git & GitHub | Version control and source code management |
 
-The frontend provides the user interface.
-
-Responsibilities:
-
-- Displays the blogging application.
-- Allows users to create blog posts.
-- Fetches existing blog posts from the backend.
-- Communicates with backend REST APIs.
-
-### 3. Backend – Node.js and Express.js
-
-The backend handles application logic and API requests.
-
-Responsibilities:
-
-- Provides REST API endpoints.
-- Processes incoming blog creation requests.
-- Retrieves blog posts from MongoDB.
-- Validates incoming data.
-- Handles API errors.
-
-Mongoose is used to interact with MongoDB.
-
-### 4. MongoDB – Database
-
-MongoDB stores the application's blog post data.
-
-Responsibilities:
-
-- Stores blog titles and content.
-- Maintains creation and update timestamps.
-- Provides persistent data storage through Docker volumes.
-
-### 5. Docker Compose
-
-Docker Compose manages all application services.
-
-Responsibilities:
-
-- Builds frontend and backend images.
-- Creates and manages containers.
-- Configures container networking.
-- Manages service dependencies.
-- Configures MongoDB health checks.
-- Maintains persistent database storage.
-
-## 🔄 Application Request Flow
-
-The application follows this request-response flow:
-
-1. User accesses the application through a web browser.
-2. The request reaches the Nginx reverse proxy.
-3. Nginx forwards frontend requests to the frontend container.
-4. The frontend sends API requests to the backend.
-5. The backend processes the incoming request.
-6. The backend communicates with MongoDB.
-7. MongoDB stores or retrieves blog data.
-8. The backend returns the response.
-9. The frontend displays the blog posts to the user.
-
-## 📂 Project Structure
+## 5. Project Directory Structure
 
 ```text
 Blog-Platform/
-│
-├── backend/
-│   ├── app.js
-│   ├── package.json
-│   └── Dockerfile
-│
-├── frontend/
-│   ├── index.html
-│   └── Dockerfile
-│
-├── nginx/
-│   └── nginx.conf
-│
-├── docker-compose.yml
-│
-├── .gitignore
-│
-└── README.md
+|
+|-- backend/
+|   |-- Dockerfile
+|   |-- app.js
+|   |-- package.json
+|   |-- package-lock.json
+|
+|-- frontend/
+|   |-- Dockerfile
+|   |-- index.html
+|
+|-- nginx/
+|   |-- nginx.conf
+|
+|-- screenshots/
+|
+|-- docker-compose.yml
+|-- README.md
 ```
 
-## 🐳 Docker Implementation
+### Directory Responsibilities
 
-Each application component is containerized separately.
+| Directory / File | Responsibility |
+|---|---|
+| `backend/` | Backend application and API logic |
+| `frontend/` | User interface and frontend logic |
+| `nginx/` | Reverse proxy configuration |
+| `screenshots/` | Project and security scan screenshots |
+| `docker-compose.yml` | Service orchestration configuration |
+| `README.md` | Project documentation |
 
-### Docker Services
+## 6. Application Components
 
-| Service | Container | Internal Port |
-|---|---|---|
-| Nginx | blog-nginx | 80 |
-| Frontend | blog-frontend | 80 |
-| Backend | blog-backend | 5000 |
-| MongoDB | blog-mongo | 27017 |
+### Frontend
 
-The application uses Docker Compose to build and manage all services.
+The frontend provides a form where users can enter a blog title and content.
 
-### Docker Networking
+After submitting the form:
 
-All containers communicate through the Docker Compose default network.
+- The frontend sends a POST request to the backend.
+- The backend saves the submitted data in MongoDB.
+- The frontend retrieves the updated blog list.
+- Saved blog titles and content are displayed below the form.
 
-Nginx communicates with frontend and backend using their service names.
+The current implementation displays blog posts on the same page. Individual blog detail pages are not implemented.
 
-Backend communicates with MongoDB using the MongoDB service name.
+### Backend
 
-### Persistent Storage
+The backend is developed using Node.js and Express.js.
 
-MongoDB uses a named Docker volume:
+It handles HTTP requests from the frontend, performs database operations, and returns responses through REST API endpoints.
 
-```yaml
-volumes:
-  mongo-data:
-```
+### MongoDB
 
-This ensures database records remain available when containers are recreated.
+MongoDB is used as the application's database.
 
-## ⚙️ Prerequisites
+The backend connects to MongoDB through the internal Docker network using the MongoDB service name.
 
-Before running the project, install:
-
-- Git
-- Docker
-- Docker Compose
-- Visual Studio Code (optional)
-
-## 🚀 Installation and Setup
-
-### Step 1: Clone the Repository
-
-```bash
-git clone https://github.com/lalita-15/Blog-Platform.git
-
-cd Blog-Platform
-```
-
-### Step 2: Build and Start Containers
-
-```bash
-docker compose up --build -d
-```
-
-This command builds the application images and starts all services in detached mode.
-
-### Step 3: Verify Running Containers
-
-```bash
-docker compose ps
-```
-
-Check that all four services are running.
-
-### Step 4: Check Application Logs
-
-```bash
-docker compose logs -f
-```
-
-To check an individual service:
-
-```bash
-docker compose logs backend
-
-docker compose logs nginx
-
-docker compose logs mongo
-```
-
-### Step 5: Access the Application
-
-Open your browser:
+Database name:
 
 ```text
-http://localhost:8080
+blogdb
 ```
 
-## 🔌 API Endpoints
-
-The backend exposes the following REST API endpoints:
-
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | /api/blogs | Retrieve all blog posts |
-| POST | /api/blogs | Create a new blog post |
-| GET | /health | Check backend health |
-
-### Example: Create a Blog Post
-
-```bash
-curl -X POST http://localhost:8080/api/blogs \
--H "Content-Type: application/json" \
--d '{"title":"My First Blog","content":"Learning Docker and DevOps"}'
-```
-
-### Example: Retrieve Blog Posts
-
-```bash
-curl http://localhost:8080/api/blogs
-```
-
-## 🩺 Health Checks and Service Dependencies
-
-MongoDB includes a Docker health check to verify database availability.
-
-The backend service depends on MongoDB being healthy before starting.
-
-This helps prevent the backend from starting before the database is ready.
-
-Backend health endpoint:
-
-```text
-http://localhost:8080/health
-```
-
-## 🔍 Troubleshooting
-
-### 1. Container Not Starting
-
-Check container status:
-
-```bash
-docker compose ps -a
-```
-
-Check logs:
-
-```bash
-docker compose logs
-```
-
-### 2. Backend Cannot Connect to MongoDB
-
-Check MongoDB logs:
-
-```bash
-docker compose logs mongo
-```
-
-Verify the MongoDB connection string:
+Connection URI:
 
 ```text
 mongodb://mongo:27017/blogdb
 ```
 
-### 3. Nginx Bad Gateway
+### Nginx
 
-Check backend and frontend containers:
+Nginx acts as the reverse proxy and provides a single entry point for incoming application traffic.
 
-```bash
-docker compose ps
+It forwards requests to the appropriate internal service based on the request path.
+
+## 7. Nginx Reverse Proxy Configuration
+
+Nginx routes frontend and backend traffic using path-based routing.
+
+Example configuration:
+
+```nginx
+events {}
+
+http {
+    server {
+        listen 80;
+
+        location / {
+            proxy_pass http://frontend;
+        }
+
+        location /api {
+            proxy_pass http://backend:5000;
+        }
+    }
+}
 ```
 
-Check Nginx configuration and logs:
+## 8. Docker Implementation
 
-```bash
-docker compose logs nginx
+Each application component runs in its own container.
+
+### Backend Dockerfile
+
+The backend image uses a Node.js Alpine base image.
+
+Key implementation practices:
+
+- Uses a lightweight base image.
+- Installs production dependencies using `npm ci --omit=dev`.
+- Copies application files with appropriate ownership.
+- Runs the application as a non-root user.
+- Includes a Docker health check.
+- Exposes the backend application port.
+
+### Frontend Dockerfile
+
+The frontend uses the Nginx unprivileged image.
+
+Security-related configuration includes:
+
+- Unprivileged Nginx base image.
+- Explicit non-root user configuration.
+- Frontend file deployment into the Nginx web directory.
+- Health check for service availability.
+- Application listening on port 8080.
+
+### Container Security
+
+Running containers as non-root users reduces the privileges available to processes inside the container.
+
+Health checks allow Docker to monitor whether a container is responding to its configured health-check command.
+
+## 9. Docker Compose Orchestration
+
+Docker Compose manages all application services through a single configuration file.
+
+The project includes the following services:
+
+| Service | Responsibility | Internal Port |
+|---|---|---|
+| Nginx | Reverse proxy | 80 |
+| Frontend | Web interface | 8080 |
+| Backend | REST API | 5000 |
+| MongoDB | Database | 27017 |
+
+### Key Docker Compose Concepts Used
+
+**Service Management:** Each component is defined as a separate service.
+
+**Internal Networking:** Services communicate using their Compose service names instead of hardcoded container IP addresses.
+
+**Persistent Storage:** MongoDB data is stored using a Docker volume to preserve database files beyond the lifecycle of an individual container.
+
+**Health Checks:** Configured services can report their health status to Docker.
+
+**Port Mapping:** Nginx exposes port 80 to the host, allowing browser access through `http://localhost`.
+
+## 10. DevSecOps Implementation with Trivy
+
+Trivy was used to identify security issues in application dependencies and Docker configurations.
+
+The objective was to introduce security validation into the containerization workflow instead of treating security as a separate final step.
+
+### Initial Security Assessment
+
+The initial scan identified:
+
+- Vulnerabilities in backend Node.js dependencies.
+- Missing non-root user configuration in Dockerfiles.
+- Missing Docker health check instructions.
+
+These findings were reviewed and remediated.
+
+### Trivy Scan Command
+
+```powershell
+trivy fs --scanners vuln,secret,misconfig .
 ```
 
-### 4. Rebuild Containers
+This command scans the project filesystem for:
 
-```bash
-docker compose down
+| Scanner | Purpose |
+|---|---|
+| Vulnerability | Identifies known vulnerabilities in dependencies |
+| Secret | Detects potentially exposed credentials and secrets |
+| Misconfiguration | Identifies security issues in configuration files |
 
-docker compose up --build -d
-```
+### Vulnerability Remediation
 
-## 🛑 Stop the Application
+The following improvements were implemented:
 
-To stop and remove application containers:
+1. Reviewed dependency vulnerabilities in the backend.
+2. Updated vulnerable dependencies using npm dependency remediation.
+3. Revalidated the dependency tree using `npm audit`.
+4. Configured non-root execution in Dockerfiles.
+5. Added Docker health check instructions.
+6. Executed Trivy scans again to validate the changes.
 
-```bash
-docker compose down
-```
+| Scanned Target | Result |
+|---|---|
+| `backend/package-lock.json` | 0 vulnerabilities |
+| `backend/Dockerfile` | 0 misconfigurations |
+| `frontend/Dockerfile` | 0 misconfigurations |
 
-To remove containers and the MongoDB data volume:
+The final scan confirmed that the reported dependency vulnerabilities and Dockerfile misconfigurations had been remediated.
 
-```bash
-docker compose down -v
-```
+## 11. Skills Demonstrated
 
-**Warning:** The second command deletes the persistent MongoDB volume and its stored data.
+This project demonstrates practical exposure to:
 
-## 📚 Key Learnings
+- Containerization using Docker.
+- Multi-container orchestration using Docker Compose.
+- Reverse proxy configuration with Nginx.
+- Internal container networking.
+- REST API and database integration.
+- Persistent data management.
+- Docker health checks.
+- Non-root container execution.
+- Dependency vulnerability remediation.
+- Dockerfile security hardening.
+- Filesystem security scanning using Trivy.
+- Application troubleshooting through container logs.
 
-Through this project, I gained practical experience in:
+$files = Get-ChildItem .\screenshots -File -Filter *.png | Sort-Object Name
 
-- Designing a multi-tier application architecture.
-- Containerizing frontend and backend applications.
-- Creating and managing Dockerfiles.
-- Deploying multiple services using Docker Compose.
-- Configuring Nginx as a reverse proxy.
-- Managing container-to-container communication.
-- Integrating Node.js with MongoDB.
-- Implementing persistent storage using Docker volumes.
-- Configuring health checks and service dependencies.
-- Troubleshooting container and networking issues.
+$markdown = "## Project Screenshots
 
-## 🚀 Future Enhancements
+![Project Screenshot](screenshots/Screenshot%20(2217).png)
 
-The following improvements can be considered for future development:
+![Project Screenshot](screenshots/Screenshot%20(2220).png)
 
-- Jenkins CI/CD pipeline.
-- Automated Docker image build and push.
-- Kubernetes deployment.
-- Kubernetes Services and Ingress.
-- Prometheus and Grafana monitoring.
-- Centralized application logging.
-- Authentication and user management.
-- Blog update and delete functionality.
-- HTTPS configuration and production security hardening.
+![Project Screenshot](screenshots/Screenshot%20(2233).png)
 
-## 🔗 Repository
+![Project Screenshot](screenshots/Screenshot%20(2234).png)
 
-GitHub: https://github.com/lalita-15/Blog-Platform
+![Project Screenshot](screenshots/Screenshot%20(240).png)
 
-## 👩‍💻 Author
+![Project Screenshot](screenshots/Screenshot%20(241).png)
 
-**Lalita Rajpoot**
+![Project Screenshot](screenshots/Screenshot%20(245).png)
 
-Cloud & DevOps Engineer
+![Project Screenshot](screenshots/Screenshot%20(247).png)
 
-GitHub: https://github.com/lalita-15
+![Project Screenshot](screenshots/Screenshot%20(251).png)
 
-LinkedIn: https://www.linkedin.com/in/lalita-rajpoot-05487521a
+![Project Screenshot](screenshots/Screenshot%20(252).png)
+
+![Project Screenshot](screenshots/Screenshot%20(253).png)
+
+![Project Screenshot](screenshots/Screenshot%20(254).png)
+
+![Project Screenshot](screenshots/Screenshot%20(255).png)
+
+![Project Screenshot](screenshots/Screenshot%20(257).png)
+
+![Project Screenshot](screenshots/Screenshot%20(258).png)
+
+![Project Screenshot](screenshots/Screenshot%20(259).png)
+
+![Project Screenshot](screenshots/Screenshot%20(260).png)
+
+![Project Screenshot](screenshots/Screenshot%20(263).png)
+
+![Project Screenshot](screenshots/Screenshot%20(267).png)
+
+![Project Screenshot](screenshots/Screenshot%20(277).png)
+
+## 12. Repository
+
+**GitHub:** https://github.com/lalita-15/Blog-Platform
 
 ---
 
-
-
-**Built with ❤️ using Docker, Node.js, MongoDB and Nginx.**
+**Project Focus:** Docker | Docker Compose | Nginx | Node.js | MongoDB | DevSecOps | Trivy
